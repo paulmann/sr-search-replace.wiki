@@ -1,3 +1,24 @@
+## Options
+
+| Option | Short | Description |
+|--------|-------|-------------|
+| --find | -f | Pattern to search |
+| --replace | -r | Replacement text |
+| --recursive | -R | Process directories recursively |
+| --preview | | Show changes without applying |
+| --backup | -b | Create backup before modifying |
+| --session | -s | Named session for tracking |
+| --skip-binary | -B | Skip binary files |
+| --regex | -x | Enable regex support |
+| --ignore-case | -i | Case-insensitive matching |
+| --dry-run | -d | Execute without file changes |
+| --count-only | | Count matches only |
+| --context | -c | Show context around matches |
+| --exclude | -e | Exclude file patterns |
+| --help | -h | Display help information |
+| --version | | Show version |
+
+
 # Command Reference
 
 Complete command reference for sr-search-replace, including all available options, flags, and usage examples.
