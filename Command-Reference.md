@@ -1,22 +1,71 @@
 ## Options
 
+### Core Parameters
+
 | Option | Short | Description |
 |--------|-------|-------------|
-| --find | -f | Pattern to search |
-| --replace | -r | Replacement text |
-| --recursive | -R | Process directories recursively |
-| --preview | | Show changes without applying |
-| --backup | -b | Create backup before modifying |
-| --session | -s | Named session for tracking |
-| --skip-binary | -B | Skip binary files |
-| --regex | -x | Enable regex support |
-| --ignore-case | -i | Case-insensitive matching |
-| --dry-run | -d | Execute without file changes |
-| --count-only | | Count matches only |
-| --context | -c | Show context around matches |
-| --exclude | -e | Exclude file patterns |
-| --help | -h | Display help information |
-| --version | | Show version |
+| [--find](#find--f) | -f | [Pattern to search](#find--f) |
+| [--replace](#replace--r) | -r | [Replacement text](#replace--r) |
+| [--help](#help--h) | -h | [Display help information](#help--h) |
+| [--version](#version) | | [Show version](#version) |
+
+### Search & Matching Options
+
+| Option | Short | Description |
+|--------|-------|-------------|
+| [--recursive](#recursive--r) | -R | [Process directories recursively](#recursive--r) |
+| [--regex](#regex--x) | -x | [Enable regex support](#regex--x) |
+| [--ignore-case](#ignore-case--i) | -i | [Case-insensitive matching](#ignore-case--i) |
+| [--context](#context--c) | -c | [Show context around matches](#context--c) |
+
+### Output & Preview Options
+
+| Option | Short | Description |
+|--------|-------|-------------|
+| [--preview](#preview) | | [Show changes without applying](#preview) |
+| [--dry-run](#dry-run--d) | -d | [Execute without file changes](#dry-run--d) |
+| [--count-only](#count-only) | | [Count matches only](#count-only) |
+
+### File Operations Options
+
+| Option | Short | Description |
+|--------|-------|-------------|
+| [--backup](#backup--b) | -b | [Create backup before modifying](#backup--b) |
+| [--skip-binary](#skip-binary--b) | -B | [Skip binary files](#skip-binary--b) |
+| [--exclude](#exclude--e) | -e | [Exclude file patterns](#exclude--e) |
+
+### Session & Tracking Options
+
+| Option | Short | Description |
+|--------|-------|-------------|
+| [--session](#session--s) | -s | [Named session for tracking](#session--s) |
+
+### Find/Grep Pattern Options
+
+| Option | Short | Description |
+|--------|-------|-------------|
+| [--find-type](#find-type) | -type | File type filter (f=file, d=directory) |
+| [--find-name](#find-name) | -name | Pattern for file names |
+| [--find-path](#find-path) | -path | Full path pattern matching |
+| [--find-size](#find-size) | -size | Filter by file size |
+| [--find-mtime](#find-mtime) | -mtime | Filter by modification time |
+
+### Sed-Compatible Options
+
+| Option | Short | Description |
+|--------|-------|-------------|
+| [--line-range](#line-range) | -line | Restrict replacements to line range |
+| [--word-boundary](#word-boundary) | -word | Match whole words only (\\b support) |
+| [--preserve-case](#preserve-case) | -preserve | Preserve original text case |
+
+### Grep-Compatible Options
+
+| Option | Short | Description |
+|--------|-------|-------------|
+| [--invert-match](#invert-match) | -v | Invert match (show non-matching lines) |
+| [--only-matching](#only-matching) | -o | Show only matched parts |
+| [--line-number](#line-number) | -n | Show line numbers |
+
 
 
 # Command Reference
