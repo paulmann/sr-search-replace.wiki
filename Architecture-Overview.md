@@ -21,38 +21,32 @@ sr-search-replace operates as a layered system with clear separation of concerns
 ```mermaid
 graph TB
     subgraph "Entry Point"
-        Main["main()"] 
+        Main["main()"]
     end
-    
     subgraph "Initialization & Validation"
         Validate["validate_environment()"]
         Parse["parse_arguments()"]
         Init["init_session()"]
     end
-    
     subgraph "File Discovery"
         FindFiles["find_files_simple()"]
         DiscoverFiles["File Discovery Engine"]
     end
-    
     subgraph "Core Processing"
         Process["process_files()"]
         Replace["perform_replace()"]
         Backup["create_backup()"]
     end
-    
     subgraph "Pattern Matching & Detection"
         Count["count_occurrences()"]
         IsBinary["is_binary_file()"]
         Escape["escape_regex() / escape_replacement()"]
     end
-    
     subgraph "Session & Backup Management"
         Track["track_modified_file()"]
         SessionMeta["Session Metadata Manager"]
         Backup2["Backup File Management"]
     end
-    
     subgraph "Output & Reporting"
         Summary["show_summary()"]
         Finalize["finalize_session_metadata()"]
@@ -92,7 +86,7 @@ graph TB
 Handles predictable, option-first argument parsing with multi-pattern support:
 - **Options parsing**: All options before positional arguments
 - **Pattern detection**: File glob patterns, explicit file lists, or default
-- **Environment override**: Supports SR_* environment variables  
+- **Environment override**: Supports SR_* environment variables
 - **Validation**: Ensures valid combinations of flags and modes
 
 ### 2. File Discovery Engine (find_files_simple, process_files)
@@ -112,7 +106,7 @@ Multi-layer binary file detection for safety:
 ### 4. Pattern Matching & Escaping (escape_regex, escape_replacement, count_occurrences)
 Robust text matching with proper special character handling:
 - **Regex escaping**: Safely escapes metacharacters
-- **Replacement escaping**: Handles & and \ in sed replacements
+- **Replacement escaping**: Handles & and \\ in sed replacements
 - **Occurrence counting**: Uses grep with configurable flags
 - **Options**: Case-insensitive, word boundary, extended regex support
 
@@ -165,7 +159,6 @@ sequenceDiagram
     Main->>Finder: Find matching files
     Finder->>Main: File list
     Main->>Processor: Process files
-    
     loop For each file
         Processor->>Processor: Validate file
         Processor->>Replacer: Perform replacement
@@ -173,10 +166,10 @@ sequenceDiagram
         Backup->>Session: Track file
         Replacer->>Processor: Success/Failure
     end
-    
     Processor->>Summary: Compilation stats
     Summary->>User: Show results
     Session->>Backup: Finalize metadata
+```
 
 ## Function Hierarchy & Workflows
 
@@ -187,34 +180,29 @@ graph TD
     subgraph "Main Entry"
         A["main()"]
     end
-    
     subgraph "Initialization Layer"
         B["validate_environment()"]
         C["parse_arguments()"]
         D["init_session()"]
         E["generate_session_id()"]
     end
-    
     subgraph "File Discovery Layer"
         F["find_files_simple()"]
         G["should_exclude_file()"]
         H["should_exclude_dir()"]
     end
-    
     subgraph "Processing Layer"
         I["process_files()"]
         J["perform_replace()"]
         K["count_occurrences()"]
         L["is_binary_file()"]
     end
-    
     subgraph "Utility Functions"
         M["escape_regex()"]
         N["escape_replacement()"]
         O["get_absolute_path()"]
         P["check_directory()"]
     end
-    
     subgraph "Backup & Session Management"
         Q["create_backup()"]
         R["track_modified_file()"]
@@ -222,13 +210,11 @@ graph TD
         T["save_initial_session_metadata()"]
         U["finalize_session_metadata()"]
     end
-    
     subgraph "Rollback & Recovery"
         V["perform_rollback()"]
         W["list_backups()"]
         X["cleanup_old_backups()"]
     end
-    
     subgraph "Logging & Output"
         Y["log_info(), log_error(), log_debug()"]
         Z["show_summary()"]
@@ -239,36 +225,28 @@ graph TD
     A --> C
     A --> I
     A --> Z
-    
     B --> P
     C --> E
     C --> F
-    
     F --> G
     F --> H
-    
     I --> J
     I --> K
     I --> L
     I --> Z
-    
     J --> Q
     J --> M
     J --> N
     J --> K
     J --> L
     J --> R
-    
     Q --> R
     R --> S
     Q --> T
-    
     I --> U
     U --> S
-    
     V --> W
     V --> X
-    
     J --> Y
     I --> Y
     Z --> Y
@@ -286,28 +264,25 @@ graph TD
 ### perform_replace() Detailed Workflow
 
 ```mermaid
-graph TD
-    A["perform_replace(file, search, replace, timestamp)"] --> B{"File Exists?"}  
+flowchart TD
+    A["perform_replace()"] --> B{"File Found?"}
     B -->|No| C["Return Error"]
-    B -->|Yes| D{"Readable?"}  
-    D -->|No| E["Return Permission Error"]
-    D -->|Yes| F{"Is Binary?"}  
-    F -->|Yes & Not Allowed| G["Skip File"]  
-    F -->|No or Allowed| H["Count Occurrences"]  
-    H --> I{"Found?"}  
-    I -->|No| J["Return Not Found"]  
-    I -->|Yes| K["Get File Metadata"]
-    K --> L{"Dry Run?"}  
-    L -->|Yes| M["Report Would Replace"]  
-    L -->|No| N["Create Backup"]
-    N --> O{"Backup Success?"}  
-    O -->|No| P["Return Backup Error"]
-    O -->|Yes| Q["Perform sed Replacement"]
-    Q --> R{"sed Success?"}  
-    R -->|No| S["Return sed Error"]
-    R -->|Yes| T["Count After Replacement"]
-    T --> U["Track Modified File"]
-    U --> V["Return Success"]
+    B -->|Yes| D["Read File"]
+    D --> E{"Is Binary?"}
+    E -->|Yes| C
+    E -->|No| F["Create Backup"]
+    F --> G{"Dry Run?"}
+    G -->|Yes| H["Show Changes"]
+    H --> C
+    G -->|No| I["Count Occurrences"]
+    I --> J{"Match Found?"}
+    J -->|No| K["Return No Match"]
+    J -->|Yes| L["Perform Replacement"]
+    L --> M{"Replacement Success?"}
+    M -->|No| N["Report Error"]
+    M -->|Yes| O["Track File"]
+    O --> P["Update Metadata"]
+    P --> Q["Return Success"]
 ```
 
 ## Data Flow
@@ -344,6 +319,6 @@ The complete data flow through the system:
 
 ## See Also
 
-- [Basic Examples](./Basic-Examples) - Usage examples
-- [Backup & Rollback](./Backup-&-Rollback) - Backup system details
-- [Command Reference](./Command-Reference) - All command-line options
+- [Basic Examples](Basic-Examples) - Usage examples
+- [Backup & Rollback](Backup-&-Rollback) - Backup system details
+- [Command Reference](Command-Reference) - All command-line options
