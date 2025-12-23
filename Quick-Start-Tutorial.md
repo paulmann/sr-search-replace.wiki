@@ -1,232 +1,359 @@
 # Quick Start Tutorial
 
-Get up and running with sr-search-replace in minutes with this quick-start guide.
+Get up and running with sr-search-replace in minutes. This guide focuses on the tool's core strength: **simplified search and replace syntax** with minimal parameters.
 
-## Your First Replacement (5 Minutes)
+## Table of Contents
 
-### Step 1: Basic Text Replacement
+- [Core Syntax](#core-syntax)
+- [Basic Commands (1 Minute)](#basic-commands-1-minute)
+- [Simple Replacements (5 Minutes)](#simple-replacements-5-minutes)
+- [Working with Multiple Files (10 Minutes)](#working-with-multiple-files-10-minutes)
+- [Essential Features (15 Minutes)](#essential-features-15-minutes)
+- [Safe Search & Replace Workflow](#safe-search--replace-workflow)
+- [Common Use Cases](#common-use-cases)
+- [Troubleshooting](#troubleshooting)
 
-The simplest use case - replace one string with another:
+## Core Syntax
 
-```bash
-# Replace 'old' with 'new' in a single file
-sr --find "old" --replace "new" /path/to/file.txt
-```
-
-**What this does:**
-- Finds all occurrences of "old"
-- Replaces them with "new"
-- Saves changes directly to the file
-
-### Step 2: Preview Changes Before Committing
-
-Always verify changes before applying them:
+**The simplified sr-search-replace syntax:**
 
 ```bash
-# Preview changes without modifying files
-sr --find "old" --replace "new" --preview /path/to/file.txt
+sr "<pattern>" "<replacement>" [path]
 ```
 
-**Example output:**
-```
-File: /path/to/file.txt
-[MATCH 1] Line 5: This is old text
-  -> This is new text
-[MATCH 2] Line 12: old variable name
-  -> new variable name
-Total matches: 2
-```
-
-### Step 3: Recursive Replacement
-
-Replace across multiple files:
+**With file pattern matching:**
 
 ```bash
-# Replace in all .txt files in a directory
-sr --find "old" --replace "new" --recursive /path/to/directory/
+sr "*.[extension]" "<find>" "<replace>"
 ```
 
-### Step 4: Enable Backup Protection
+**Examples:**
+- `sr "*.txt" "old" "new"` - Replace in all .txt files
+- `sr "*.js" "const " "let "` - Change variable declarations
+- `sr "*.html" "<div>" "<section>"` - Update HTML structure
 
-Always use backups for critical operations:
+## Basic Commands (1 Minute)
+
+These are the most essential sr-search-replace operations:
+
+### Single File Replacement
+
+Replace text in a single file:
 
 ```bash
-# Perform replacement with automatic backup
-sr --find "old" --replace "new" --backup /path/to/file.txt
-
-# View backups
-ls -la ~/.sr-backups/
+sr "old_text" "new_text" /path/to/file.txt
 ```
 
-## Common Patterns (15 Minutes)
+### All Files with Extension
 
-### Replace File Extensions
+Replace across all files with specific extension:
 
 ```bash
-# Change all .old files to .new
-sr --find "\.old$" --replace ".new" --regex --recursive /data/
+sr "*.py" "old_name" "new_name"
 ```
 
-### Update Configuration Values
+### Restore from Backup
+
+Recover from a previous operation using automatic backups:
 
 ```bash
-# Change API endpoint in config files
-sr --find 'api_url = ".*"' --replace 'api_url = "https://new-api.example.com"' --regex config.ini
+sr --restore /path/to/file.txt
 ```
 
-### Remove Deprecated Code
+This reverts the file to its state before the last replacement.
+
+### Show Help
+
+Display all available options:
 
 ```bash
-# Remove all import statements for a deprecated module
-sr --find '^import deprecated_module' --replace "" --regex --recursive src/
+sr --help
 ```
+
+## Simple Replacements (5 Minutes)
+
+### Replace in Current Directory
+
+Find and replace in all files in current directory:
+
+```bash
+sr "TODO" "DONE" *.md
+```
+
+### Case-Sensitive Replacement
+
+By default, replacement is case-sensitive:
+
+```bash
+sr "Error" "Warning" *.log
+```
+
+This matches only "Error", not "error" or "ERROR".
+
+### Replace Across Multiple File Types
+
+Use glob patterns to target multiple extensions:
+
+```bash
+sr "deprecated_function" "new_function" *.{js,ts,jsx,tsx}
+```
+
+## Working with Multiple Files (10 Minutes)
+
+### Recursive Search and Replace
+
+Search entire directory tree:
+
+```bash
+sr "*.js" "console.log" "console.debug" --recursive ./src/
+```
+
+This processes all .js files in ./src/ and all subdirectories.
+
+### Exclude Directories
+
+Skip certain directories (minified, compiled, etc.):
+
+```bash
+sr "*.js" "old" "new" --exclude "node_modules" --exclude ".git" --recursive .
+```
+
+### Backup Before Replacing
+
+Always create backups of modified files:
+
+```bash
+sr "*.java" "oldAPI" "newAPI" --backup --recursive /project/
+```
+
+Backups are saved with .bak extension.
+
+### Preview Changes First
+
+See what will be changed before applying:
+
+```bash
+sr "*.sql" "UPDATE" "INSERT" --dry-run database/
+```
+
+No files are modified when using --dry-run.
+
+## Essential Features (15 Minutes)
+
+### Regular Expression Matching
+
+Use regex for complex pattern matching:
+
+```bash
+sr --regex "function\\s+(\\w+)" "const $1 =" *.js
+```
+
+Matches function declarations and converts them to const assignments.
 
 ### Case-Insensitive Replacement
 
+Ignore case when matching:
+
 ```bash
-# Replace regardless of case
-sr --find "TODO" --replace "COMPLETED" --ignore-case --recursive .
+sr --ignore-case "api" "API" *.md
 ```
+
+This matches "api", "API", "Api", and replaces with "API".
+
+### Count Matches
+
+View match count without making changes:
+
+```bash
+sr --count-only "TODO" *.js
+```
+
+Useful for auditing before replacement.
+
+### Show Context Around Matches
+
+Display surrounding lines:
+
+```bash
+sr --context 3 "password" *.py
+```
+
+Shows 3 lines before and after each match.
+
+### Session Tracking
+
+Track related replacements as a session:
+
+```bash
+sr "*.java" "OldClass" "NewClass" --session "refactor_v2.0" --backup
+sr "*.xml" "oldProperty" "newProperty" --session "refactor_v2.0" --backup
+```
+
+All changes grouped under "refactor_v2.0" session.
+
+### Skip Binary Files
+
+Automatically skip binary files:
+
+```bash
+sr "*.txt" "old" "new" --skip-binary --recursive .
+```
+
+Prevents corruption of image/compiled files.
 
 ## Safe Search & Replace Workflow
 
 Recommended workflow for production environments:
 
-### 1. **Preview Phase**
+### Step 1: Verify Pattern
+
+First, test what will match:
+
 ```bash
-sr --find "pattern" --replace "replacement" --preview /path/to/files/
+sr --count-only "old_pattern" *.txt
 ```
 
-### 2. **Dry Run with Session**
+Confirm number of matches.
+
+### Step 2: Preview Changes
+
+See exact modifications without applying:
+
 ```bash
-sr --find "pattern" --replace "replacement" --session "test-run-001" /path/to/files/
+sr "old_pattern" "new_pattern" --dry-run --context 2 *.txt
 ```
 
-### 3. **Review Session Changes**
+### Step 3: Review Session
+
+Create backup before applying (automatic with --backup):
+
 ```bash
-sr --session list
-sr --session show "test-run-001"
+sr "old_pattern" "new_pattern" --backup --session "update_v1.2" *.txt
 ```
 
-### 4. **Rollback if Needed**
+### Step 4: Verify Results
+
+Check that changes were applied correctly:
+
 ```bash
-sr --session rollback "test-run-001"
+sr --count-only "new_pattern" *.txt
 ```
 
-### 5. **Commit Changes**
+Count should match previous results.
+
+### Step 5: Confirm or Rollback
+
+If needed, restore from backup:
+
 ```bash
-sr --session commit "test-run-001" --message "Replace deprecated API calls"
+sr --restore *.txt
 ```
 
-## Advanced Patterns in 20 Minutes
+## Common Use Cases
 
-### Regular Expression Replacement
+### Update Import Statements
+
+Change module imports across project:
 
 ```bash
-# Capture groups - rename function parameters
-sr --find 'function oldName\((.*?)\)' --replace 'function newName($1)' --regex file.js
+sr "*.py" "from old_module" "from new_module" --recursive .
 ```
 
-### Multi-line Replacements
+### Refactor Class Names
+
+Rename classes with backup:
 
 ```bash
-# Replace code blocks
-sr --find 'try {\n.*?\n} catch.*?}' --replace 'try-catch-block' --regex --dotall file.java
+sr "*.java" "class OldName" "class NewName" --backup --recursive src/
 ```
 
-### Conditional Replacements
+### Fix Typos in Documentation
+
+Correct mistakes in markdown files:
 
 ```bash
-# Only replace in specific directories
-sr --find "old" --replace "new" --path "src/modules/" --recursive .
+sr "*.md" "occassion" "occasion" --recursive docs/
 ```
 
-### Binary File Detection
+### Update Configuration Values
+
+Change settings across config files:
 
 ```bash
-# Automatically skip binary files
-sr --find "pattern" --replace "replacement" --skip-binary --recursive .
+sr "*.conf" "timeout=300" "timeout=600" --backup /etc/
 ```
 
-## Real-World Examples
+### Remove Deprecated Code
 
-### Example 1: Update URLs Across Project
+Clean up deprecated imports:
 
 ```bash
-# Update all URLs from http to https
-sr --find 'http://old-domain\.com' --replace 'https://new-domain.com' --regex --recursive ./website/
+sr "*.js" "import {oldFunc}" "// import {oldFunc}" --recursive src/
 ```
 
-### Example 2: Refactor Variable Names
+### Migrate to New API
+
+Update function calls:
 
 ```bash
-# Rename database variable throughout application
-sr --find '\$oldDbConnection' --replace '\$newDbConnection' --regex --recursive ./app/
-
-# Verify changes
-sr --find '\$oldDbConnection' --regex --recursive ./app/ --count
+sr "--regex" "oldAPI\\.call\\(" "newAPI.execute(" *.ts --backup --recursive
 ```
 
-### Example 3: Code Migration
+## Troubleshooting
 
+### Pattern Not Matching
+
+Try these steps:
+
+1. **Use --count-only to verify matches exist:**
 ```bash
-# Migrate from deprecated library
-sr --find 'from old_lib import \*' --replace 'from new_lib import *' --regex --recursive ./src/
+sr --count-only "your_pattern" target_file
 ```
 
-### Example 4: Configuration Update
-
+2. **Check for case sensitivity:**
 ```bash
-# Update all environment variable references
-sr --find 'CONFIG_OLD_KEY' --replace 'CONFIG_NEW_KEY' --recursive ./config/
-
-# Backup before production
-sr --session "prod-update-001" --backup /etc/app-config/
+sr --ignore-case "your_pattern" "replacement" target_file
 ```
 
-## Tips & Tricks
-
-### 1. Count Matches Before Replacing
+3. **Enable regex if using special characters:**
 ```bash
-sr --find "pattern" --recursive /path/ --count-only
+sr --regex "your\\.pattern" "replacement" target_file
 ```
 
-### 2. Exclude Specific Files
+### Unintended Replacements
+
+1. **Preview first with --dry-run:**
 ```bash
-sr --find "pattern" --replace "new" --exclude "*.min.js" --recursive .
+sr "pattern" "replacement" --dry-run --context 2 files
 ```
 
-### 3. Show Context Around Matches
+2. **Restore if needed:**
 ```bash
-sr --find "pattern" --context 2 --recursive /path/
+sr --restore affected_file
 ```
 
-### 4. Generate Detailed Report
+### Performance Issues
+
+1. **For large directories, be selective:**
 ```bash
-sr --find "pattern" --replace "new" --report json --output report.json /path/
+sr "*.txt" "old" "new" --recursive data/  # Target specific directory
 ```
 
-### 5. Dry Run Everything
+2. **Skip unnecessary file types:**
 ```bash
-sr --find "pattern" --replace "new" --dry-run --recursive /path/
+sr "*.py" "old" "new" --skip-binary --exclude "*.pyc" --recursive .
+```
+
+3. **Use session tracking for complex operations:**
+```bash
+sr "*.js" "old" "new" --session "update" --backup
 ```
 
 ## Next Steps
 
-- Read [Command Reference](./Command-Reference) for all available options
-- Learn about [Pattern Matching](./Pattern-Matching-Guide)
-- Explore [Regular Expressions](./Regular-Expressions) for advanced patterns
-- Check [Session System](./Session-System) for managing multiple replacements
+Now that you understand the basics:
 
-## Quick Reference
-
-| Task | Command |
-|------|----------|
-| Simple replacement | `sr --find "old" --replace "new" file.txt` |
-| Preview changes | `sr --find "old" --replace "new" --preview file.txt` |
-| Recursive | `sr --find "old" --replace "new" --recursive /path/` |
-| With backup | `sr --find "old" --replace "new" --backup file.txt` |
-| Regex | `sr --find "pattern" --replace "new" --regex file.txt` |
-| Case-insensitive | `sr --find "old" --replace "new" --ignore-case file.txt` |
-| Count matches | `sr --find "pattern" --recursive /path/ --count-only` |
-| Create session | `sr --session "name" --find "old" --replace "new" file.txt` |
+- See [Command Reference](Command-Reference) for all available options
+- Learn advanced patterns in [Regular Expressions](Regular-Expressions)
+- Read [Pattern Matching Guide](Pattern-Matching-Guide) for complex searches
+- Check [Basic Examples](Basic-Examples) for more use cases
