@@ -1,6 +1,36 @@
 # Tool Configuration
 
-## Config File
+Comprehensive guide to configuring sr-search-replace through configuration files and direct code modification. All default parameters are defined in the Bash/Shell implementation.
+
+## Table of Contents
+
+- [Configuration via Config File](#configuration-via-config-file)
+- [Configuration via Direct Code Modification](#configuration-via-direct-code-modification)
+  - [Default Behavior Settings](#default-behavior-settings)
+  - [Search/Replace Parameters](#searchreplace-parameters)
+  - [Tool Configuration](#tool-configuration)
+  - [Color Scheme Customization](#color-scheme-customization)
+  - [Exclusion Patterns](#exclusion-patterns)
+  - [Binary Detection Settings](#binary-detection-settings)
+  - [Rollback Settings](#rollback-settings)
+
+---
+
+## Configuration via Config File
+
+sr-search-replace supports JSON-based configuration files for easy customization without modifying the script code. Configuration files allow you to set default values for all common options.
+
+### Config File Location
+
+The script looks for configuration files in the following locations (in order):
+
+1. `~/.sr-search-replace/config.json` (User config)
+2. `/etc/sr-search-replace/config.json` (System-wide config)
+3. `./.sr-config.json` (Project-specific config)
+
+### Config File Format
+
+**Example `~/.sr-search-replace/config.json`:**
 
 ```json
 {
@@ -9,202 +39,300 @@
   "skipBinary": true,
   "logLevel": "INFO",
   "timeout": 300,
-  "maxRetries": 3
+  "maxRetries": 3,
+  "excludePatterns": [".git", "node_modules", "*.bak"],
+  "debugMode": false
 }
 ```
 
-## Settings
+### Supported Config Parameters
 
-- Backup enabled/disabled
-- Binary file detection  
-- Logging level
-- Operation timeout
-- Retry attempts
+The following JSON parameters can be set in the config file:
 
-[Environment Variables](./Environment-Variables)
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `enableBackup` | boolean | `true` | Create backups before replacements |
+| `backupDir` | string | `~/.sr-backups` | Backup directory location |
+| `skipBinary` | boolean | `true` | Skip binary files during processing |
+| `logLevel` | string | `"INFO"` | Log level (DEBUG, INFO, WARNING, ERROR) |
+| `timeout` | number | `300` | Operation timeout in seconds |
+| `maxRetries` | number | `3` | Maximum number of retry attempts |
+| `excludePatterns` | array | `[".git"]` | File patterns to exclude |
+| `excludeDirs` | array | `["node_modules"]` | Directories to exclude |
+| `debugMode` | boolean | `false` | Enable debug output |
+| `recursiveMode` | boolean | `true` | Enable recursive directory processing |
+| `preserveOwnership` | boolean | `true` | Preserve file ownership/permissions |
+| `maxDepth` | number | `100` | Maximum recursion depth |
+| `maxFileSizeMB` | number | `100` | Maximum file size in MB to process |
+| `timestampFormat` | string | `"%Y%m%d_%H%M%S"` | Backup timestamp format |
+| `sedDelimiter` | string | `"|"` | Delimiter for sed operations |
 
-## Direct Code Configuration
+### How Config File Values are Applied
 
-Alternatively, you can configure sr-search-replace by directly modifying the constants and variables defined at the beginning of the source code. This approach is useful when you want to compile the tool with specific default settings baked into the binary, or when working in development environments where configuration files might not be available.
+When the script starts:
 
-### Configuration Constants in Source Code
+1. Script loads built-in defaults from code (see below)
+2. If config file exists, values from JSON override built-in defaults
+3. Command-line arguments override both config file and built-in defaults
 
-#### Python Implementation
-
-If you're working with the Python version of sr-search-replace, locate the configuration constants section at the top of the main module:
-
-```python
-# Configuration Constants
-DEFAULT_TIMEOUT = 300                    # Operation timeout in seconds
-MAX_RETRY_ATTEMPTS = 3                   # Maximum number of retries on failure
-BACKUP_ENABLED = True                    # Enable/disable automatic backups
-BACKUP_DIRECTORY = "~/.sr-search-replace/backups"  # Backup storage location
-LOG_LEVEL = "INFO"                       # Logging level: DEBUG, INFO, WARNING, ERROR
-LOG_FILE = "~/.sr-search-replace/sr-search-replace.log"  # Log file path
-BINARY_DETECTION_ENABLED = True          # Detect and skip binary files
-BINARY_EXTENSIONS = ['.bin', '.exe', '.dll', '.so', '.o']  # Binary file extensions
-SESSION_DB_PATH = "~/.sr-search-replace/sessions.db"  # Session database location
-BUFFER_SIZE = 8192                       # I/O buffer size for file operations
-CHARSET = 'utf-8'                        # Default character encoding
-RECURSIVE_BY_DEFAULT = False             # Enable recursive search by default
-RESPECT_GITIGNORE = True                 # Respect .gitignore patterns
+**Priority Order (highest to lowest):**
+```
+Command-line args > Config file > Built-in defaults
 ```
 
-To modify default behavior, edit these constants before compilation or runtime initialization:
+---
 
-```python
-# Example: Increase timeout and change log level
-DEFAULT_TIMEOUT = 600                    # Increased from 300 seconds
-LOG_LEVEL = "DEBUG"                      # Changed to DEBUG for troubleshooting
-BACKUP_DIRECTORY = "/custom/backup/path" # Custom backup location
-```
+## Configuration via Direct Code Modification
 
-#### Bash/Shell Implementation
+For advanced users who need tight control over defaults, you can edit the sr.sh script directly. Configuration constants are defined in a dedicated section at the top of the script.
 
-For Bash-based implementations, edit the configuration variables at the top of the script:
+### Default Behavior Settings
+
+These readonly variables define fundamental behavior defaults:
 
 ```bash
-#!/bin/bash
-
-# ============================================
-# SR-SEARCH-REPLACE CONFIGURATION VARIABLES
-# ============================================
-
-# Timeout settings
-OPERATION_TIMEOUT=300                    # seconds
-CONNECTION_TIMEOUT=30                    # seconds
-
-# Retry settings
-MAX_RETRIES=3
-RETRY_DELAY=2                            # seconds between retries
-
-# Backup configuration
-BACKUP_ENABLED=true
-BACKUP_DIR="${HOME}/.sr-search-replace/backups"
-BACKUP_RETENTION_DAYS=30                 # Keep backups for 30 days
-
-# Logging
-LOG_ENABLED=true
-LOG_LEVEL="INFO"                         # DEBUG, INFO, WARNING, ERROR
-LOG_FILE="${HOME}/.sr-search-replace/logs/sr-replace.log"
-LOG_ROTATION_SIZE=10485760               # 10 MB
-
-# File processing
-BINARY_DETECTION=true
-SKIP_HIDDEN_FILES=false
-RESPECT_GITIGNORE=true
-
-# Performance
-PARALLEL_PROCESSING=true
-MAX_PARALLEL_JOBS=$(nproc)               # Use all available cores
-BUFFER_SIZE=8192
+readonly SESSION_VERSION="6.1.0"               # Script version
+readonly DEFAULT_DEBUG_MODE=false               # Enable detailed debug output
+readonly DEFAULT_RECURSIVE_MODE=true            # Process directories recursively
+readonly DEFAULT_DRY_RUN=false                  # Preview mode (no actual changes)
+readonly DEFAULT_CREATE_BACKUPS=true            # Automatically create backups
+readonly DEFAULT_BACKUP_IN_FOLDER=true          # Organize backups in folders
+readonly DEFAULT_FORCE_BACKUP=false             # Always backup, even if skipped
+readonly DEFAULT_PRESERVE_OWNERSHIP=true        # Keep file owner/permissions
+readonly DEFAULT_MAX_DEPTH=100                  # Max directory recursion depth
+readonly DEFAULT_TIMESTAMP_FORMAT="%Y%m%d_%H%M%S"  # Backup timestamp format
+readonly DEFAULT_BACKUP_PREFIX="sr.backup"     # Backup file/folder prefix
+readonly DEFAULT_TEMP_DIR="/tmp"              # Temporary directory location
+readonly DEFAULT_SED_DELIMITER="|"             # Separator for sed s command
+readonly DEFAULT_SKIP_HIDDEN_FILES=false        # Skip files starting with dot
+readonly DEFAULT_SKIP_BINARY_FILES=true         # Skip binary files
+readonly DEFAULT_MAX_FILE_SIZE_MB=100           # Max file size to process (MB)
+readonly DEFAULT_ENCODING="UTF-8"              # Default file encoding
+readonly DEFAULT_SEARCH_DIR="."                # Default search directory
+readonly DEFAULT_REPLACE_MODE="inplace"        # inplace, copy, or backup_only
 ```
 
-#### C/C++ Implementation
+**Key Defaults Explained:**
 
-For compiled C/C++ versions, configuration constants are typically in a header file:
+- **DEBUG_MODE**: When `false`, minimal output shown. Set to `true` for troubleshooting
+- **RECURSIVE_MODE**: When `true`, processes all subdirectories. Set to `false` to limit to current dir only
+- **DRY_RUN**: Essential for safety - preview changes before actual modification
+- **CREATE_BACKUPS**: Highly recommended to keep as `true` for safety
+- **MAX_DEPTH**: Controls recursion limit (100 = no practical limit for most systems)
+- **SKIP_BINARY_FILES**: Prevents accidental corruption of binary files
+- **MAX_FILE_SIZE_MB**: Prevents memory issues with huge files
 
-```c
-// config.h
-#ifndef SR_SEARCH_REPLACE_CONFIG_H
-#define SR_SEARCH_REPLACE_CONFIG_H
+**Example Modification:**
 
-// Timeout configuration
-#define DEFAULT_TIMEOUT_SECONDS 300
-#define CONNECTION_TIMEOUT_SECONDS 30
+```bash
+# To increase max file size from 100MB to 500MB
+readonly DEFAULT_MAX_FILE_SIZE_MB=500
 
-// Retry settings
-#define MAX_RETRY_ATTEMPTS 3
-#define RETRY_DELAY_MS 2000
+# To disable backups by default (NOT RECOMMENDED)
+readonly DEFAULT_CREATE_BACKUPS=false
 
-// Backup settings
-#define BACKUP_ENABLED 1
-#define BACKUP_DIRECTORY "~/.sr-search-replace/backups"
-#define BACKUP_RETENTION_DAYS 30
-
-// Buffer configuration
-#define IO_BUFFER_SIZE 8192
-#define MAX_BUFFER_SIZE 67108864          // 64 MB
-
-// String encoding
-#define DEFAULT_CHARSET "UTF-8"
-#define SUPPORT_UTF16 1
-#define SUPPORT_UNICODE 1
-
-// File processing
-#define BINARY_DETECTION_ENABLED 1
-#define DETECT_BY_CONTENT 1
-#define DETECT_BY_EXTENSION 1
-
-// Logging
-#define LOG_LEVEL LOG_INFO
-#define LOG_TO_FILE 1
-#define LOG_FILE "/tmp/sr-search-replace.log"
-#define LOG_ROTATION_ENABLED 1
-#define LOG_MAX_SIZE 10485760              // 10 MB
-
-// Performance
-#define PARALLEL_PROCESSING 1
-#define USE_MMAP 1
-#define CACHE_ENABLED 1
-
-#endif // SR_SEARCH_REPLACE_CONFIG_H
+# To enable debug mode by default
+readonly DEFAULT_DEBUG_MODE=true
 ```
 
-### Advantages of Direct Code Configuration
+### Search/Replace Parameters
 
-- **Compile-time Optimization**: Settings baked into binary for maximum performance
-- **No Runtime Overhead**: No file I/O needed to read configuration
-- **Guaranteed Defaults**: Consistent behavior across deployments
-- **Development Flexibility**: Easy to test different configurations
-- **Cross-platform**: Works the same on all systems
+These control how pattern matching and replacement behaves:
 
-### Disadvantages of Direct Code Configuration
-
-- **Requires Recompilation**: Changes need recompilation/reinstall
-- **Less Portable**: Different binaries for different configurations  
-- **Version Control**: Configuration changes tracked in source code
-- **Deployment Complexity**: Need different builds for different environments
-- **Team Coordination**: Changes require code review and merge
-
-### Common Configuration Modifications
-
-**Disable Backup for Performance:**
-
-```python
-BACKUP_ENABLED = False
+```bash
+readonly DEFAULT_IGNORE_CASE=false              # -i: Case-insensitive search
+readonly DEFAULT_MULTILINE_MATCH=false          # -m: Multiline regex mode
+readonly DEFAULT_EXTENDED_REGEX=false           # -e: Extended regex syntax
+readonly DEFAULT_WORD_BOUNDARY=false            # -w: Match whole words only
+readonly DEFAULT_LINE_NUMBERS=false             # -l: Show line numbers
+readonly DEFAULT_DOT_ALL=false                  # Dot matches newlines
+readonly DEFAULT_GLOBAL_REPLACE=true            # Replace all occurrences
 ```
 
-**Increase Buffer Size for Large Files:**
+**Example Modifications:**
 
-```python
-BUFFER_SIZE = 65536  # 64 KB instead of default 8 KB
+```bash
+# For case-insensitive by default
+readonly DEFAULT_IGNORE_CASE=true
+
+# For word boundary matching
+readonly DEFAULT_WORD_BOUNDARY=true
+
+# To disable global replace (only replace first match)
+readonly DEFAULT_GLOBAL_REPLACE=false
 ```
 
-**Enable Debug Logging:**
+### Tool Configuration
 
-```python
-LOG_LEVEL = "DEBUG"
+Specifies which external tools to use and their default flags:
+
+```bash
+readonly FIND_TOOL="find"                      # File search utility
+readonly SED_TOOL="sed"                         # Stream editor
+readonly GREP_TOOL="grep"                       # Pattern search utility
+
+readonly DEFAULT_FIND_FLAGS=""                 # Additional find flags
+readonly DEFAULT_SED_FLAGS=""                  # Additional sed flags
+readonly DEFAULT_GREP_FLAGS="-F"               # Default: Fixed string matching
 ```
 
-**Customize Binary File Detection:**
+**Example Modifications:**
 
-```python
-BINARY_EXTENSIONS = [
-    '.bin', '.exe', '.dll', '.so', '.o',
-    '.pdf', '.zip', '.tar', '.gz',
-    '.jpg', '.png', '.gif', '.mp3', '.mp4'
-]
+```bash
+# To use gsed (GNU sed) on macOS instead of BSD sed
+readonly SED_TOOL="gsed"
+
+# To add default find flags
+readonly DEFAULT_FIND_FLAGS="-not -path '*/\\.*'"
+
+# To enable perl regex in grep
+readonly DEFAULT_GREP_FLAGS="-P"
 ```
 
-### Comparison: Config File vs Direct Code
+### Color Scheme Customization
 
-| Aspect | Config File | Direct Code |
-|--------|-------------|-------------|
-| Flexibility | High | Low |
-| Performance | Good | Excellent |
-| Ease of Change | Easy | Hard |
-| Runtime Overhead | Small | None |
-| Portability | High | Low |
-| Version Control | Optional | Automatic |
-| Team Workflow | Better | More Complex |
+Control output colors for different message types:
+
+```bash
+readonly COLOR_INFO='\033[0;34m'        # Blue - informational messages
+readonly COLOR_SUCCESS='\033[0;32m'     # Green - successful operations
+readonly COLOR_WARNING='\033[0;33m'     # Yellow - warnings
+readonly COLOR_ERROR='\033[0;31m'       # Red - errors
+readonly COLOR_DEBUG='\033[0;36m'       # Cyan - debug output
+readonly COLOR_HEADER='\033[0;35m'      # Magenta - section headers
+readonly COLOR_RESET='\033[0m'          # Reset to default
+```
+
+**ANSI Color Codes Reference:**
+- `\033[0;30m` - Black
+- `\033[0;31m` - Red
+- `\033[0;32m` - Green
+- `\033[0;33m` - Yellow
+- `\033[0;34m` - Blue
+- `\033[0;35m` - Magenta
+- `\033[0;36m` - Cyan
+- `\033[0;37m` - White
+
+**Example Modification:**
+
+```bash
+# Disable colors (for CI/CD environments)
+readonly COLOR_INFO=''
+readonly COLOR_SUCCESS=''
+readonly COLOR_WARNING=''
+readonly COLOR_ERROR=''
+readonly COLOR_DEBUG=''
+readonly COLOR_HEADER=''
+```
+
+### Exclusion Patterns
+
+Define files and directories to automatically exclude from processing:
+
+```bash
+readonly DEFAULT_EXCLUDE_PATTERNS=".git .svn .hg .DS_Store *.bak *.backup"
+readonly DEFAULT_EXCLUDE_DIRS="node_modules __pycache__ .cache .idea .vscode"
+```
+
+**Explanation:**
+
+- **EXCLUDE_PATTERNS**: Space-separated file patterns (glob-style wildcards)
+- **EXCLUDE_DIRS**: Space-separated directory names to skip entirely
+
+**Example Modifications:**
+
+```bash
+# Add Terraform and Docker files
+readonly DEFAULT_EXCLUDE_PATTERNS=".git .svn *.bak *.tfstate Dockerfile"
+
+# Add build directories
+readonly DEFAULT_EXCLUDE_DIRS="node_modules __pycache__ .cache dist build target"
+
+# Minimal exclusions
+readonly DEFAULT_EXCLUDE_PATTERNS=".git"
+readonly DEFAULT_EXCLUDE_DIRS="node_modules"
+```
+
+### Binary Detection Settings
+
+Controls how the script detects and handles binary files:
+
+```bash
+readonly DEFAULT_BINARY_DETECTION_METHOD="multi_layer"  # multi_layer, file_only, grep_only
+readonly DEFAULT_BINARY_CHECK_SIZE=1024                  # Bytes to check
+readonly DEFAULT_ALLOW_BINARY=false                      # Require -b flag
+```
+
+**Detection Methods:**
+
+- **multi_layer**: Uses multiple techniques (grep, file command, byte checking)
+- **file_only**: Relies only on `file` command MIME type checking
+- **grep_only**: Uses only grep heuristics for detection
+
+**Example Modification:**
+
+```bash
+# For faster processing (less accurate binary detection)
+readonly DEFAULT_BINARY_DETECTION_METHOD="grep_only"
+
+# Check more bytes for binary detection
+readonly DEFAULT_BINARY_CHECK_SIZE=8192
+
+# Allow binary processing without explicit flag (RISKY)
+readonly DEFAULT_ALLOW_BINARY=true
+```
+
+### Rollback Settings
+
+Control backup retention and rollback functionality:
+
+```bash
+readonly DEFAULT_ROLLBACK_ENABLED=true          # Enable rollback feature
+readonly DEFAULT_MAX_BACKUPS=10                 # Keep last N backup sets
+```
+
+**Example Modifications:**
+
+```bash
+# Disable automatic rollback
+readonly DEFAULT_ROLLBACK_ENABLED=false
+
+# Keep 30 backup versions
+readonly DEFAULT_MAX_BACKUPS=30
+```
+
+---
+
+## Recommendations by Use Case
+
+### Production Environment
+
+```bash
+readonly DEFAULT_DEBUG_MODE=false               # No debug noise
+readonly DEFAULT_DRY_RUN=false                  # Actual changes OK
+readonly DEFAULT_CREATE_BACKUPS=true            # ALWAYS backup
+readonly DEFAULT_FORCE_BACKUP=true              # Force backups
+readonly DEFAULT_PRESERVE_OWNERSHIP=true        # Keep permissions
+readonly DEFAULT_SKIP_BINARY_FILES=true         # Safety first
+readonly DEFAULT_MAX_FILE_SIZE_MB=100           # Reasonable limit
+```
+
+### Development Environment
+
+```bash
+readonly DEFAULT_DEBUG_MODE=true                # Debug info helpful
+readonly DEFAULT_DRY_RUN=true                   # Preview by default
+readonly DEFAULT_CREATE_BACKUPS=true            # Still backup
+readonly DEFAULT_SKIP_HIDDEN_FILES=false        # Process dotfiles
+readonly DEFAULT_SKIP_BINARY_FILES=true         # Still skip binary
+```
+
+### High-Volume Processing
+
+```bash
+readonly DEFAULT_SKIP_BINARY_FILES=true         # Safety
+readonly DEFAULT_BINARY_DETECTION_METHOD="grep_only"  # Faster
+readonly DEFAULT_MAX_FILE_SIZE_MB=500           # Allow larger files
+readonly DEFAULT_SKIP_HIDDEN_FILES=true         # Skip hidden
+readonly DEFAULT_EXCLUDE_DIRS=".git .cache .idea" # Skip common dirs
+```
