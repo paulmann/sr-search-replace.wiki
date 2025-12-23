@@ -21,63 +21,96 @@ sr-search-replace operates as a layered system with clear separation of concerns
 ```mermaid
 graph TB
     subgraph "Entry Point"
-        Main["main()"]
+        Main["main()"] 
     end
+    
+    Main --> Validate
+    Main --> Parse
+    
     subgraph "Initialization & Validation"
         Validate["validate_environment()"]
         Parse["parse_arguments()"]
         Init["init_session()"]
+        Validate --> Init
+        Parse --> FindFiles
     end
+    
     subgraph "File Discovery"
         FindFiles["find_files_simple()"]
+        FindFiles --> DiscoverFiles
         DiscoverFiles["File Discovery Engine"]
     end
+    
+    DiscoverFiles --> Process
+    
     subgraph "Core Processing"
         Process["process_files()"]
+        Process --> Replace
         Replace["perform_replace()"]
+        Replace --> Backup
         Backup["create_backup()"]
     end
+    
+    Replace --> Count
+    Replace --> IsBinary
+    Replace --> Escape
+    
     subgraph "Pattern Matching & Detection"
         Count["count_occurrences()"]
         IsBinary["is_binary_file()"]
         Escape["escape_regex() / escape_replacement()"]
     end
+    
+    Replace --> Track
+    Backup --> Backup2
+    
     subgraph "Session & Backup Management"
         Track["track_modified_file()"]
+        Track --> SessionMeta
         SessionMeta["Session Metadata Manager"]
         Backup2["Backup File Management"]
     end
+    
+    SessionMeta --> Finalize
+    
     subgraph "Output & Reporting"
-        Summary["show_summary()"]
         Finalize["finalize_session_metadata()"]
+        Finalize --> Summary
+        Summary["show_summary()"]
+        Summary --> Log
         Log["Logging Functions"]
     end
     
-    Main --> Validate
-    Main --> Parse
-    Validate --> Init
-    Parse --> FindFiles
-    FindFiles --> DiscoverFiles
-    DiscoverFiles --> Process
-    Process --> Replace
-    Replace --> Backup
-    Replace --> Count
-    Replace --> IsBinary
-    Replace --> Escape
-    Replace --> Track
-    Track --> SessionMeta
-    Backup --> Backup2
-    SessionMeta --> Finalize
-    Finalize --> Summary
-    Summary --> Log
+    %% Универсальная цветовая схема - используем контрастные границы и заливку
+    style Main fill:#00000010,stroke:#333,stroke-width:2px,stroke-dasharray: 5 5
+    style Validate fill:#00000010,stroke:#666,stroke-width:1px
+    style Parse fill:#00000010,stroke:#666,stroke-width:1px
+    style Init fill:#00000010,stroke:#666,stroke-width:1px
+    style FindFiles fill:#00000010,stroke:#444,stroke-width:1.5px
+    style DiscoverFiles fill:#00000010,stroke:#444,stroke-width:1.5px
+    style Process fill:#00000010,stroke:#0077cc,stroke-width:2px
+    style Replace fill:#00000010,stroke:#0077cc,stroke-width:2px
+    style Backup fill:#00000010,stroke:#0077cc,stroke-width:2px
+    style Count fill:#00000010,stroke:#555,stroke-width:1px
+    style IsBinary fill:#00000010,stroke:#555,stroke-width:1px
+    style Escape fill:#00000010,stroke:#555,stroke-width:1px
+    style Track fill:#00000010,stroke:#8800cc,stroke-width:1.5px
+    style SessionMeta fill:#00000010,stroke:#8800cc,stroke-width:1.5px
+    style Backup2 fill:#00000010,stroke:#8800cc,stroke-width:1.5px
+    style Finalize fill:#00000010,stroke:#009944,stroke-width:1.5px
+    style Summary fill:#00000010,stroke:#009944,stroke-width:2px
+    style Log fill:#00000010,stroke:#009944,stroke-width:1.5px
     
-    style Main fill:#ff9999
-    style Validate fill:#ffcc99
-    style Parse fill:#ffcc99
-    style Process fill:#99ff99
-    style Replace fill:#99ff99
-    style Summary fill:#99ccff
-    style Log fill:#cc99ff
+    %% Стили для подграфов (рамки)
+    classDef entryPoint stroke:#333,stroke-width:2px,stroke-dasharray: 5 5
+    classDef initGroup stroke:#666,stroke-width:1px
+    classDef fileDiscovery stroke:#444,stroke-width:1.5px
+    classDef coreProcessing stroke:#0077cc,stroke-width:2px
+    classDef patternMatching stroke:#555,stroke-width:1px
+    classDef sessionBackup stroke:#8800cc,stroke-width:1.5px
+    classDef outputReporting stroke:#009944,stroke-width:1.5px
+    
+
 ```
 
 ## Core Components
