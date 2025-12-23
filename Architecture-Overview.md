@@ -84,6 +84,7 @@ graph TB
     style Replace fill:#99ff99
     style Summary fill:#99ccff
     style Log fill:#cc99ff
+```
 
 ## Core Components
 
