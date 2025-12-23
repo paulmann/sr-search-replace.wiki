@@ -11,6 +11,10 @@ Comprehensive guide to configuring sr-search-replace through configuration files
   - [Tool Configuration](#tool-configuration)
   - [Color Scheme Customization](#color-scheme-customization)
   - [Exclusion Patterns](#exclusion-patterns)
+  - [DEFAULT_FIND_FLAGS](#default_find_flags---custom-find-options)
+  - [DEFAULT_SED_FLAGS](#default_sed_flags---custom-sed-options)
+  - [DEFAULT_GREP_FLAGS](#default_grep_flags---custom-grep-options)
+  - [Flag Combinations for Common Scenarios](#flag-combinations-for-common-scenarios)
   - [Binary Detection Settings](#binary-detection-settings)
   - [Rollback Settings](#rollback-settings)
 
