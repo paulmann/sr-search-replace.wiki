@@ -336,3 +336,221 @@ readonly DEFAULT_MAX_FILE_SIZE_MB=500           # Allow larger files
 readonly DEFAULT_SKIP_HIDDEN_FILES=true         # Skip hidden
 readonly DEFAULT_EXCLUDE_DIRS=".git .cache .idea" # Skip common dirs
 ```
+
+#### DEFAULT_FIND_FLAGS - Custom Find Options
+
+Additional command-line flags to pass to the `find` utility for file discovery.
+
+**Default Value:** `""` (empty string)
+
+**Purpose:**
+Extend the default behavior of `find` command with custom options without modifying the core search logic.
+
+**Useful Find Flags:**
+
+| Flag | Description | Example |
+|------|-------------|----------|
+| `-not -path '*/\.*'` | Exclude hidden paths | `readonly DEFAULT_FIND_FLAGS="-not -path '*/\\.*'"` |
+| `-type f` | Find files only (not directories) | `readonly DEFAULT_FIND_FLAGS="-type f"` |
+| `-type d` | Find directories only | `readonly DEFAULT_FIND_FLAGS="-type d"` |
+| `-mtime -7` | Modified in last 7 days | `readonly DEFAULT_FIND_FLAGS="-mtime -7"` |
+| `-size +10M` | Files larger than 10MB | `readonly DEFAULT_FIND_FLAGS="-size +10M"` |
+| `-newer file` | Modified more recently than file | `readonly DEFAULT_FIND_FLAGS="-newer /tmp/lastrun"` |
+| `-name pattern` | Name matching (use with care) | `readonly DEFAULT_FIND_FLAGS="-name '*.txt'"` |
+
+**Examples:**
+
+```bash
+# Skip hidden directories in search
+readonly DEFAULT_FIND_FLAGS="-not -path '*/\\.*'"
+
+# Find only regular files (not symlinks)
+readonly DEFAULT_FIND_FLAGS="-type f"
+
+# Find files modified in last 24 hours
+readonly DEFAULT_FIND_FLAGS="-mtime -1"
+
+# Combine multiple find options
+readonly DEFAULT_FIND_FLAGS="-type f -not -path '*/\\.*' -mtime -7"
+```
+
+**When to Use:**
+- Limiting search to recently modified files
+- Excluding specific types (directories, symlinks, etc.)
+- Performance optimization for large directory trees
+- Integrating with monitoring systems
+
+---
+
+#### DEFAULT_SED_FLAGS - Custom Sed Options
+
+Additional command-line flags to pass to the `sed` (stream editor) utility for text replacement.
+
+**Default Value:** `""` (empty string)
+
+**Purpose:**
+Add sed-specific options that affect how replacements are processed without changing the core replacement logic.
+
+**Useful Sed Flags:**
+
+| Flag | Description | Example |
+|------|-------------|----------|
+| `-e` | Multiple scripts | `readonly DEFAULT_SED_FLAGS="-e"` |
+| `-E` | Extended regex (GNU) / `-E` (BSD) | `readonly DEFAULT_SED_FLAGS="-E"` |
+| `-r` | Extended regex (GNU sed only) | `readonly DEFAULT_SED_FLAGS="-r"` |
+| `-n` | Suppress automatic printing | `readonly DEFAULT_SED_FLAGS="-n"` |
+| `--unbuffered` | Unbuffered output | `readonly DEFAULT_SED_FLAGS="--unbuffered"` |
+
+**Important Note:** Most users should NOT modify this, as the script handles sed configuration internally.
+
+**Examples:**
+
+```bash
+# Use extended regex support (GNU sed)
+readonly DEFAULT_SED_FLAGS="-r"
+
+# On macOS, use extended regex
+readonly DEFAULT_SED_FLAGS="-E"
+
+# Enable unbuffered output for large files
+readonly DEFAULT_SED_FLAGS="--unbuffered"
+```
+
+**Platform-Specific Configurations:**
+
+```bash
+# For GNU/Linux systems
+readonly DEFAULT_SED_FLAGS="-r"
+
+# For BSD/macOS systems  
+readonly DEFAULT_SED_FLAGS="-E"
+
+# For systems where sed is gsed (GNU sed on macOS)
+readonly SED_TOOL="gsed"
+readonly DEFAULT_SED_FLAGS="-r"
+```
+
+**When to Use:**
+- Compatibility issues between GNU sed and BSD sed
+- Performance optimization for very large files
+- Debugging replacement issues
+- Cross-platform script execution
+
+---
+
+#### DEFAULT_GREP_FLAGS - Custom Grep Options
+
+Additional command-line flags to pass to the `grep` utility for pattern matching and occurrence counting.
+
+**Default Value:** `"-F"` (Fixed string matching - literal text, not regex)
+
+**Purpose:**
+Control how grep searches for patterns in files. The default `-F` flag treats search patterns as literal strings, which is safer and faster when you don't need regex features.
+
+**Understanding the Default:**
+
+- **`-F` (Default):** Fixed string matching
+  - Treats the pattern as literal text
+  - No regex special characters are interpreted
+  - Faster processing
+  - Safer for patterns containing regex metacharacters
+  - Example: `sr \"test*file\" \"replacement\"` searches for literal "test*file"
+
+**Useful Grep Flags:**
+
+| Flag | Description | When to Use |
+|------|-------------|-------------|
+| `-F` | Fixed string (default) | Pattern contains regex special chars or needs literal matching |
+| `-G` | Basic regex | Using basic regex syntax |
+| `-E` | Extended regex | Using extended regex with `\|`, `+`, `?`, etc. |
+| `-P` | Perl regex | Most powerful regex support (if available) |
+| `-i` | Case-insensitive | Should match regardless of case |
+| `-c` | Count matches | Show number of matching lines |
+| `-l` | List filenames | Show only files with matches |
+| `-o` | Only matching | Show only the matched parts |
+| `-H` | Show filenames | Always prefix with filename |
+| `-r` | Recursive | Search directories |
+
+**Examples:**
+
+```bash
+# Use extended regex (enables \|, +, ?, etc.)
+readonly DEFAULT_GREP_FLAGS="-E"
+
+# Case-insensitive fixed string matching
+readonly DEFAULT_GREP_FLAGS="-F -i"
+
+# Perl regex support (most compatible)
+readonly DEFAULT_GREP_FLAGS="-P"
+
+# Count-only mode
+readonly DEFAULT_GREP_FLAGS="-F -c"
+
+# Extended regex with case-insensitive
+readonly DEFAULT_GREP_FLAGS="-E -i"
+```
+
+**Regex Type Comparison:**
+
+| Type | Example Pattern | Use Case |
+|------|-----------------|----------|
+| Fixed (`-F`) | `test.file` | Literal matching; fastest |
+| Basic (`-G`) | `test\\.file` | Minimal regex features |
+| Extended (`-E`) | `test\\.file\\|test_file` | Most common regex |
+| Perl (`-P`) | `test\\.file\|test_file` | Fullfeatures (not always available) |
+
+**When to Change from Default (`-F`):**
+
+```bash
+# When using regex patterns with pipe operator
+readonly DEFAULT_GREP_FLAGS="-E"  # For patterns like: (pattern1|pattern2)
+
+# When you need to match special characters dynamically
+readonly DEFAULT_GREP_FLAGS="-E"  # For patterns with +, ?, *, etc.
+
+# When case-insensitive search is required
+readonly DEFAULT_GREP_FLAGS="-F -i"  # Keep fixed string, add case-insensitive
+```
+
+**Performance Implications:**
+
+- **`-F` (Fastest):** Fixed string matching is most efficient
+- **`-G` (Medium):** Basic regex is slower than fixed
+- **`-E` (Slower):** Extended regex requires more processing
+- **`-P` (Slowest):** Perl regex is most powerful but slowest
+
+**Security Consideration:**
+
+Using `-F` by default is a security best practice because it prevents unintended regex interpretation if user input is passed as a pattern.
+
+---
+
+## Flag Combinations for Common Scenarios
+
+### Fast Processing (Large Files)
+```bash
+readonly DEFAULT_FIND_FLAGS="-type f"
+readonly DEFAULT_SED_FLAGS=""
+readonly DEFAULT_GREP_FLAGS="-F"  # Literal matching is fastest
+```
+
+### Powerful Regex Support
+```bash
+readonly DEFAULT_FIND_FLAGS="-type f"
+readonly DEFAULT_SED_FLAGS="-r"   # GNU sed extended regex
+readonly DEFAULT_GREP_FLAGS="-E"  # Extended grep
+```
+
+### Cross-Platform Compatibility (macOS/Linux)
+```bash
+readonly SED_TOOL="gsed"          # Install gnu-sed via Homebrew
+readonly DEFAULT_SED_FLAGS="-r"
+readonly DEFAULT_GREP_FLAGS="-E"
+```
+
+### Legacy System (Minimal Regex)
+```bash
+readonly DEFAULT_FIND_FLAGS=""
+readonly DEFAULT_SED_FLAGS=""
+readonly DEFAULT_GREP_FLAGS="-F"  # Stick with fixed strings
+```
