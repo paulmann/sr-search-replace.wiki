@@ -212,6 +212,34 @@ rpmbuild -ba sr.spec
 sudo rpm -ivh ~/rpmbuild/RPMS/x86_64/sr-6.1.0-1.el7.x86_64.rpm
 ```
 
+#### Method 4: npm (For JavaScript/Node.js users)
+
+Install the package globally via npm:
+
+```bash
+npm install -g sr-search-replace
+```
+
+Verify installation:
+
+```bash
+sr --version
+sr --help | head -5
+```
+
+Run without global installation:
+
+```bash
+npx sr-search-replace --version
+```
+
+**Notes**:
+
+- The npm package installs the `sr` command globally.
+- A POSIX-compatible environment is still required because `sr` depends on standard shell utilities such as `bash`, `find`, `sed`, and `grep`.
+- On macOS, GNU `sed` is still recommended for best compatibility.
+
+
 ### Platform-Specific Instructions
 
 #### Linux Distributions
