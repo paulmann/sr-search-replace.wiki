@@ -29,4 +29,31 @@ chmod +x sr
 sudo cp sr /usr/local/bin/
 ```
 
+## Install via npm
+
+You can also install `sr-search-replace` globally via npm:
+
+```bash
+npm install -g sr-search-replace
+```
+
+Verify installation:
+
+```bash
+sr --version
+sr --help
+```
+
+Run without global installation:
+
+```bash
+npx sr-search-replace --version
+```
+
+### Notes
+
+- This package provides the `sr` command.
+- A POSIX-compatible environment is still required because the tool depends on standard shell utilities such as `bash`, `find`, `sed`, and `grep`.
+- For full system requirements and platform-specific dependency setup, see the [Installation Guide](https://github.com/paulmann/sr-search-replace/wiki/Installation-Guide).
+
 See the full **[Installation Guide](https://github.com/paulmann/sr-search-replace/wiki/Installation-Guide)** for more details.
