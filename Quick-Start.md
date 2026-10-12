@@ -1,37 +1,48 @@
-# 🏃 Quick Start Tutorial
+# Быстрый старт
 
-This page redirects to the full **[Quick Start Tutorial](https://github.com/paulmann/sr-search-replace/wiki/Quick-Start-Tutorial)**.
+Quick start
+===========
+
+Quick start
+-----------
+1. Look before you leap:
+
+     sr find "old_api" -p '*.py'
+     sr diff "old_api" "new_api" -p '*.py'
+
+   `find` shows file:line:col for every occurrence, `diff` shows the exact
+   unified diff a replace would produce.  Neither writes anything.
+
+2. Do it:
+
+     sr replace "old_api" "new_api" -p '*.py'
+
+   The scan phase counts the changes first; if more than 50 files would change
+   you are asked to confirm.  Originals are stored in a session under .sr/.
+
+3. Check and, if needed, undo:
+
+     git diff                       # or: sr diff --session latest
+     sr rollback                # restores every file of the last session
+
+4. Useful variants:
+
+     sr replace "old" "new" --dry-run          # count only
+     sr replace "old" "new" --interactive      # confirm every hunk
+     sr replace "old" "new" --write=dir -o out # write copies, touch nothing
+     sr replace "old" "new" --json | jq .      # machine readable
+     sr replace "old" "new" -C ~/project       # another directory
+
+5. Files are skipped for a reason.  Add -v to see why:
+
+     sr replace "old" "new" -v
+
+   You will see "binary content", "ignored by .gitignore", "excluded
+   directory (node_modules)" and so on.
 
 ---
 
-Please visit the **[Quick Start Tutorial](https://github.com/paulmann/sr-search-replace/wiki/Quick-Start-Tutorial)** for a complete 10-lesson guided tutorial covering:
-
-- Lesson 1: Your First Replacement
-- Lesson 2: Safe Testing with Dry-Run
-- Lesson 3: Working with Multiple Files
-- Lesson 4: Using Case-Insensitive Search
-- Lesson 5: Working with Word Boundaries
-- Lesson 6: Your First Rollback
-- Lesson 7: Working with Directories
-- Lesson 8: Excluding Files and Directories
-- Lesson 9: Setting Safety Limits
-- Lesson 10: Putting It All Together
-
-## 30-Second Quick Start
-
-```bash
-# Install sr
-curl -L https://raw.githubusercontent.com/paulmann/sr-search-replace/main/sr.sh -o sr
-chmod +x sr
-
-# Basic usage: replace 'old' with 'new' in all .txt files
-./sr "*.txt" "old" "new"
-
-# Always test first with --dry-run
-./sr --dry-run "*.html" "old-domain.com" "new-domain.com"
-
-# Undo changes if needed
-./sr --rollback
-```
-
-See the full **[Quick Start Tutorial](https://github.com/paulmann/sr-search-replace/wiki/Quick-Start-Tutorial)** for step-by-step lessons.
+*Страница сгенерирована из встроенной справки sr 7.0.0 (`sr help <topic>`).
+Первоисточник — `sr/help_system.py`; он же питает `man sr` и `sr help --all`.
+Если страница и вывод `sr help` расходятся, верить нужно `sr help`: он всегда
+соответствует установленной версии.*
