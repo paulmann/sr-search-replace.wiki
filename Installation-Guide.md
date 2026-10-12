@@ -1,5 +1,12 @@
 # Installation Guide
 
+> **Historical page (sr 6.x).** It documents the Bash implementation, which
+> sr 7 replaced with a Python rewrite and a different command line. Nothing
+> below applies to 7.x; the page is kept for reference. Current
+> documentation: [Home](Home), [Installation](Installation),
+> [Quick-Start](Quick-Start) and `sr help` (27 topics). The text below is
+> unchanged.
+
 This guide provides comprehensive instructions for installing **sr-search-replace** across multiple platforms and environments.
 
 ## System Requirements

@@ -1,5 +1,12 @@
 # Architecture Overview
 
+> **Historical page (sr 6.x).** It documents the Bash implementation, which
+> sr 7 replaced with a Python rewrite and a different command line. Nothing
+> below applies to 7.x; the page is kept for reference. Current
+> documentation: [Home](Home), [Installation](Installation),
+> [Quick-Start](Quick-Start) and `sr help` (27 topics). The text below is
+> unchanged.
+
 ## Introduction
 
 sr-search-replace is a professional-grade, modular, safety-first text replacement utility built with enterprise-level reliability. The architecture is designed around three core principles: **modularity**, **safety**, and **predictability**.

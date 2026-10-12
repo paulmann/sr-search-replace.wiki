@@ -1,4 +1,12 @@
 # Backup & Rollback
+
+> **Historical page (sr 6.x).** It documents the Bash implementation, which
+> sr 7 replaced with a Python rewrite and a different command line. Nothing
+> below applies to 7.x; the page is kept for reference. Current
+> documentation: [Home](Home), [Installation](Installation),
+> [Quick-Start](Quick-Start) and `sr help` (27 topics). The text below is
+> unchanged.
+
 Protect your data with comprehensive backup strategies and easy rollback options. sr-search-replace automatically creates backups before changes by default, allowing you to recover if something goes wrong.
 
 ## Important: Backup Behavior

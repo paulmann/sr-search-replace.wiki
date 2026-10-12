@@ -10,7 +10,7 @@ Machine-readable output
   goes to stderr, so `sr replace ... --json | jq` is always safe.
 
   {
-    "version": "7.0.0",
+    "version": "7.0.1",
     "dry_run": false,
     "root": "/home/me/project",
     "search": "old", "replacement": "new", "pattern_kind": "fixed",
@@ -58,7 +58,7 @@ not a terminal and exits non-zero instead).
 
 ---
 
-*Страница сгенерирована из встроенной справки sr 7.0.0 (`sr help <topic>`).
+*Страница сгенерирована из встроенной справки sr 7.0.1 (`sr help <topic>`).
 Первоисточник — `sr/help_system.py`; он же питает `man sr` и `sr help --all`.
 Если страница и вывод `sr help` расходятся, верить нужно `sr help`: он всегда
 соответствует установленной версии.*

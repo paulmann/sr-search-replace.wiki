@@ -58,7 +58,7 @@ so generated files, vendored copies and ignored paths cannot slip in.
 
 ---
 
-*Страница сгенерирована из встроенной справки sr 7.0.0 (`sr help <topic>`).
+*Страница сгенерирована из встроенной справки sr 7.0.1 (`sr help <topic>`).
 Первоисточник — `sr/help_system.py`; он же питает `man sr` и `sr help --all`.
 Если страница и вывод `sr help` расходятся, верить нужно `sr help`: он всегда
 соответствует установленной версии.*
